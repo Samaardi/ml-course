@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scikit-learn Theory Exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, exam-room; nothing decorative competes with the questions
+   IDEA: a printed exam booklet with an answer sheet that marks itself
+   PICTURE: the live answer sheet: timer, 32 numbered answer boxes, the score by topic once submitted
+   COLOUR and TYPE: white paper, ink #14110f, ultramarine #1d2bd8; Spectral for questions, Inter for the interface
+   LAYOUT: one reading column; sticky answer bar; results sheet above the booklet after marking */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5f5c66,#a3a1b3);--line:light-dark(#e3e2ea,#262838);--soft:light-dark(#f4f4f8,#151726);--acc:light-dark(#1d2bd8,#8f99ff);--accs:light-dark(#e9ebfd,#1c2152);--ok:light-dark(#0b7a3e,#5fd394);--oks:light-dark(#e5f5ec,#10301f);--bad:light-dark(#b42318,#ff8a80);--bads:light-dark(#fdecea,#3a1514);--code:light-dark(#f6f6f9,#12131f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.stem{font-family:Spectral,Georgia,serif;font-weight:600}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+html{scroll-padding-top:190px}@media(max-width:600px){html{scroll-padding-top:150px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:clamp(28px,5vw,56px) 0 20px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+.lede{color:var(--mut);margin:0 0 18px;max-width:66ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.facts li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
+.facts b{font-weight:600}
+.note{font-size:14px;color:var(--mut);border-left:3px solid var(--acc);padding:2px 0 2px 12px;margin:16px 0 0}
+.note a{color:var(--acc)}
+.who{display:grid;gap:6px;max-width:420px;margin:20px 0 0}
+.who label{font-weight:600;font-size:15px}
+.who input{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.who .hint{margin:0;font-size:13px;color:var(--mut)}
+.who.err input{border-color:var(--bad)}.who.err .hint{color:var(--bad)}
+</style>
+<header class="wrap top">
+  <h1>scikit-learn Associate Practitioner theory mock exam</h1>
+  <p class="lede">A second practice exam with theory questions only: business cases, concepts and scikit-learn behaviour, no code to run. Answer everything, then mark it to see your score by topic and an explanation for every question.</p>
+  <ul class="facts">
+    <li><b>32</b> questions</li>
+    <li><b>120</b> minutes</li>
+    <li>Pass mark <b>70%</b></li>
+    <li><b>1 point</b> per question</li>
+  </ul>
+  <p class="note">Unofficial practice material for our course, not real exam questions. It follows the format Probabl publishes: 32 multiple-choice questions, 120 minutes and 70% to pass. The real exam also has practical questions; practise those in the first mock exam. Answers were checked against scikit-learn 1.9.1.</p>
+  <div class="who" id="who">
+    <label for="sname">Your name</label>
+    <input id="sname" type="text" autocomplete="name" maxlength="80" placeholder="First and last name">
+    <p class="hint" id="whoHint">When you mark the exam, your name, score and answers are sent to your instructor.</p>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.clock{font:600 22px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:4.6em}
+.clock.low{color:var(--bad)}
+.prog{flex:1 1 160px;font-size:14px;color:var(--mut)}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-theme=dark] .btn.pri{color:#0d0e18}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{color:#0d0e18}}
+.sheet{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 12px}
+.sheet a{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line);font-size:13px;color:var(--mut);text-decoration:none;font-variant-numeric:tabular-nums}
+.sheet a.done{background:var(--accs);border-color:var(--acc);color:var(--acc);font-weight:600}
+.sheet a.ok{background:var(--oks);border-color:var(--ok);color:var(--ok)}
+.sheet a.no{background:var(--bads);border-color:var(--bad);color:var(--bad)}
+@media(max-width:600px){.clock{font-size:19px}.sheet{flex-wrap:nowrap;overflow-x:auto;padding-bottom:10px}.sheet a{flex:none;width:32px;height:32px}.bar .wrap{gap:8px 10px;padding-block:8px}}
+</style>
+<div class="bar" role="region" aria-label="Exam controls">
+  <div class="wrap">
+    <div class="clock" id="clock" aria-live="off">120:00</div>
+    <button class="btn" id="timerBtn" type="button">Start timer</button>
+    <div class="prog"><span id="progTxt">0 of 32 answered</span><div class="meter"><i id="progBar"></i></div></div>
+    <button class="btn pri" id="markBtn" type="button">Mark my exam</button>
+  </div>
+  <div class="wrap"><nav class="sheet" id="sheet" aria-label="Answer sheet"></nav></div>
+</div>
+
+<style>
+.res{display:none;padding:28px 0 8px}
+.res.on{display:block}
+.res h2{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 6px}
+.verdict{font-size:17px;margin:0 0 18px;color:var(--mut)}
+.verdict b{color:var(--ink)}
+.big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.big .pct{font:600 clamp(48px,9vw,72px)/1 Spectral,serif;font-variant-numeric:tabular-nums}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+.areas{display:grid;gap:12px;margin:0 0 18px}
+.area{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.area .track{grid-column:1/-1;height:10px;background:var(--line);border-radius:5px;position:relative;overflow:hidden}
+.area .track i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--acc)}
+.area .track s{position:absolute;top:-3px;bottom:-3px;left:70%;width:2px;background:var(--ink);opacity:.5}
+.area span:last-of-type{font-variant-numeric:tabular-nums;color:var(--mut)}
+.resbtns{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<section class="wrap res" id="res" aria-live="polite"></section>
+
+<style>
+.area-h{font-size:clamp(24px,3.4vw,30px);line-height:1.15;margin:44px 0 4px;padding-top:8px}
+.area-p{color:var(--mut);margin:0 0 8px;font-size:15px}
+.q{border-top:1px solid var(--line);padding:26px 0 22px}
+.qh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:13px}
+.num{font:600 15px Inter,sans-serif;color:var(--acc)}
+.tag{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mut)}
+.tag.run{border-color:var(--acc);color:var(--acc)}
+.stem{font-size:19px;line-height:1.45;margin:0 0 12px;font-weight:500}
+.stem code,.opt code,.why code,.ctx code{font-size:.85em;background:var(--code);padding:1px 5px;border-radius:4px}
+.opt span,.stem,.why,.ctx{overflow-wrap:anywhere}
+.ctx{margin:0 0 12px;font-size:16px}
+.codebox{position:relative;margin:0 0 14px}
+.codebox pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0;line-height:1.5}
+.copy{position:absolute;top:8px;right:8px;min-height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-size:13px}
+.how{font-size:14px;color:var(--mut);margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--acc)}
+.opt input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--acc);flex:none}
+.opt.sel{border-color:var(--acc);background:var(--accs)}
+.opt.right{border-color:var(--ok);background:var(--oks)}
+.opt.wrong{border-color:var(--bad);background:var(--bads)}
+.opt .mk{margin-left:auto;font-size:13px;font-weight:600;flex:none}
+.lt{font-weight:600;color:var(--mut);margin-right:2px}
+.send{font-size:15px;margin:0 0 16px}.send.ok{color:var(--ok)}.send.bad{color:var(--bad)}
+.why{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px}
+.marked .why{display:block}
+.why b{font-weight:600}
+</style>
+<main class="wrap" id="exam"></main>
+
+<style>
+footer{border-top:1px solid var(--line);margin-top:48px;padding:24px 0 40px;font-size:14px;color:var(--mut)}
+footer a{color:var(--acc)}
+</style>
+<footer class="wrap">
+  <p>Topics follow Probabl's official Associate preparation track on <a href="https://skolar.probabl.ai/en/">Skolar</a>: machine learning concepts, the predictive modeling pipeline, linear models, model evaluation, model selection and tuning, and clustering. The question style follows the quizzes in Probabl's free <a href="https://github.com/probabl-ai/scikit-learn-course">scikit-learn course</a>. Your answers and timer are saved in this browser only.</p>
+</footer>
+
+<script>
+{
+const AREAS=[
+ {id:"concepts",name:"Machine learning concepts",p:"Business cases, learning tasks, generalization, bias and variance."},
+ {id:"prep",name:"Data preprocessing and pipelines",p:"Encoding, scaling, imputation, column selection and pipelines."},
+ {id:"linear",name:"Linear models",p:"Coefficients, regularization and logistic regression."},
+ {id:"eval",name:"Model evaluation",p:"Baselines, classification and regression metrics."},
+ {id:"tune",name:"Model selection and tuning",p:"Cross-validation strategies, validation curves and hyperparameter search."},
+ {id:"clust",name:"Clustering",p:"K-means, HDBSCAN and clustering metrics."}
+];
+const C={};
+const Q=[
+{a:"concepts",t:"theory",multi:true,ctx:"A power company wants to forecast tomorrow's electricity demand, in megawatt-hours, from weather forecasts and past demand records.",
+ s:"What kind of problem is this?",o:["Supervised learning","Unsupervised learning","Classification","Regression"],ans:[0,3],
+ w:"Past records contain the demand that actually occurred, so it is <b>supervised</b>. Demand in MWh is a continuous number, so it is <b>regression</b>."},
+{a:"concepts",t:"theory",ctx:"A company has 10,000 emails, each labelled “spam” or “not spam”, and wants to filter new emails automatically.",
+ s:"In this dataset, what is one sample (record)?",o:["One email","One word","The label “spam”","The whole collection of 10,000 emails"],ans:[0],
+ w:"Each row of the data matrix is one <b>sample</b>: here, one email with its features (such as word counts) and its label."},
+{a:"concepts",t:"theory",s:"A hospital has 200 X-ray images labelled by doctors and 50,000 unlabelled ones, and wants to use all of them. What is this setting called?",
+ o:["Unsupervised learning","Semi-supervised learning","Reinforcement learning","Regression"],ans:[1],
+ w:"<b>Semi-supervised</b> learning combines a few labelled examples with many unlabelled ones. It sits between supervised and unsupervised learning."},
+{a:"concepts",t:"theory",s:"What does it mean that a model generalizes well?",
+ o:["It reaches 100% accuracy on the training data","It performs well on new data it was not trained on","It works with every type of dataset","It has few hyperparameters"],ans:[1],
+ w:"<b>Generalization</b> is performance on unseen data. That is why models are judged on a test set or with cross-validation, never on the training data alone."},
+{a:"concepts",t:"theory",s:"A linear model fits a strongly curved relationship. Both its training and test scores are low. What will most likely help?",
+ o:["Collecting more rows of the same data","A more flexible model, or new features such as polynomial terms","Stronger regularization","Training for less time"],ans:[1],
+ w:"Low scores on both sets mean <b>underfitting</b> (high bias). The model is too simple, so it needs more flexibility or better features. More data mainly helps overfitting models, and stronger regularization makes underfitting worse."},
+{a:"concepts",t:"theory",multi:true,s:"Which of these are hyperparameters, set before training rather than learned from the data?",
+ o:["<code>max_depth</code> of a decision tree","<code>C</code> of a logistic regression","<code>coef_</code> of a linear regression","<code>n_neighbors</code> of a k-nearest-neighbours model"],ans:[0,1,3],
+ w:"Hyperparameters are chosen by you and passed when creating the estimator. Attributes ending in an underscore, such as <code>coef_</code>, are <b>learned</b> during <code>fit</code>."},
+
+{a:"prep",t:"theory",s:"A column <code>education</code> has the values “primary”, “secondary” and “university”. A tree-based model will use it. Which encoding fits best?",
+ o:["<code>OneHotEncoder</code>, because categories never have an order","<code>OrdinalEncoder</code> with <code>categories=[[\"primary\", \"secondary\", \"university\"]]</code>","<code>StandardScaler</code>","Leave it as text"],ans:[1],
+ w:"The categories have a natural order, so ordinal encoding keeps useful information, and tree models handle it well. Pass the order explicitly: by default <code>OrdinalEncoder</code> sorts categories alphabetically."},
+{a:"prep",t:"theory",s:"What does <code>StandardScaler</code> do to each feature?",
+ o:["Rescales it to the range 0 to 1","Subtracts the training mean and divides by the training standard deviation","Turns it into a normal distribution","Removes outliers"],ans:[1],
+ w:"After scaling, each feature has mean 0 and standard deviation 1 on the training data. The shape of the distribution does not change: skewed data stays skewed. Rescaling to 0–1 is <code>MinMaxScaler</code>."},
+{a:"prep",t:"theory",s:"A feature has the values 1, 2, 3, 4 and 100. What happens with <code>MinMaxScaler</code>?",
+ o:["The four small values are squeezed into about 0 to 0.03, and 100 becomes 1","Every value is spread evenly between 0 and 1","The value 100 is removed","The values get mean 0 and standard deviation 1"],ans:[0],
+ w:"The outlier sets the maximum, so 1, 2, 3 and 4 become 0, 0.01, 0.02 and 0.03. <code>RobustScaler</code>, which uses the median and interquartile range, keeps the small values spread out."},
+{a:"prep",t:"theory",s:"A column <code>zip_code</code> holds values such as 20095 and 22769, stored as integers. How should it usually be treated?",
+ o:["As a numerical feature, because it is stored as numbers","As a categorical feature: the numbers are codes, and 22769 is not “more” than 20095","As the target","It must always be dropped"],ans:[1],
+ w:"Spotting wrongly encoded columns is part of data preparation. A zip code names a place: arithmetic on it means nothing. Treat it as a category, or derive a real number from it, such as distance to the city centre."},
+{a:"prep",t:"theory",s:"Which <code>SimpleImputer</code> strategies can fill missing values in a text column such as <code>city</code>?",
+ o:["<code>\"mean\"</code> and <code>\"median\"</code>","<code>\"most_frequent\"</code> and <code>\"constant\"</code>","Only <code>\"mean\"</code>","None: text columns cannot be imputed"],ans:[1],
+ w:"A mean or median of text does not exist. <code>\"most_frequent\"</code> uses the commonest category; <code>\"constant\"</code> fills a value you choose with <code>fill_value</code>, such as <code>\"missing\"</code>."},
+{a:"prep",t:"theory",s:"What does <code>make_column_selector(dtype_include=object)</code> select in a pandas DataFrame?",
+ o:["All numerical columns","The columns stored as text (object dtype)","The column with the most missing values","The target column"],ans:[1],
+ w:"It selects columns by data type when the <code>ColumnTransformer</code> is fitted, so you don't have to list column names. <code>dtype_exclude=object</code> picks the rest, usually the numerical columns."},
+{a:"prep",t:"theory",s:"A pipeline is <code>make_pipeline(StandardScaler(), LogisticRegression())</code>. What happens when you call <code>pipeline.predict(X_test)</code>?",
+ o:["The scaler is fitted again on <code>X_test</code>, then the model predicts","<code>X_test</code> is transformed with the scaler fitted on the training data, then the model predicts","The model predicts on the unscaled <code>X_test</code>","Both steps are fitted again on <code>X_test</code>"],ans:[1],
+ w:"<code>fit</code> calls <code>fit_transform</code> on each transformer and <code>fit</code> on the final model. <code>predict</code> only calls <code>transform</code> with the statistics learned in training, then <code>predict</code>. That is how a pipeline prevents leakage."},
+
+{a:"linear",t:"theory",s:"In a linear regression predicting apartment rent, the coefficient of <code>area_m2</code> is 12. What does it mean?",
+ o:["Rent rises by 12 for each extra m², with all other features unchanged","Area explains 12% of the rent","An apartment of 12 m² costs nothing","Area is the 12th most important feature"],ans:[0],
+ w:"A coefficient is the change in the prediction for a one-unit increase of the feature, <b>holding the other features fixed</b>. It describes an association in the data, not a proven cause."},
+{a:"linear",t:"theory",s:"What happens to the coefficients of a <code>Ridge</code> model when you increase <code>alpha</code>?",
+ o:["They grow larger","They shrink towards zero","Some become exactly zero, the rest stay unchanged","Nothing: alpha only changes the speed"],ans:[1],
+ w:"<code>alpha</code> sets the strength of the L2 penalty. Larger values shrink all coefficients towards zero, reducing variance. Ridge rarely makes them exactly zero; Lasso (L1) does."},
+{a:"linear",t:"theory",s:"In <code>LogisticRegression</code>, what does a smaller value of <code>C</code> do?",
+ o:["Weakens regularization","Strengthens regularization","Changes the number of classes","Turns the model into a regression"],ans:[1],
+ w:"<code>C</code> is the <b>inverse</b> of regularization strength (default 1.0). A smaller C means a stronger penalty and a simpler model; a very large C means almost no regularization."},
+{a:"linear",t:"theory",multi:true,s:"Which statements about <code>LogisticRegression</code> are true?",
+ o:["It is a classification model, despite its name","<code>predict_proba</code> returns class probabilities","Its decision boundary is linear in the features","It is not regularized by default"],ans:[0,1,2],
+ w:"Logistic regression passes a weighted sum of the features through the sigmoid to get a probability, so its boundary is a line or plane. It <b>is</b> regularized by default (L2 with <code>C=1.0</code>), unlike <code>LinearRegression</code>."},
+
+{a:"eval",t:"theory",s:"A model has precision 1.0 and recall 0.5. What is its F1 score?",
+ o:["0.50","0.67","0.75","1.00"],ans:[1],
+ w:"F1 is the harmonic mean: 2 × 1.0 × 0.5 / (1.0 + 0.5) = <b>0.67</b>. The harmonic mean is pulled towards the smaller value, so F1 is high only when both precision and recall are high."},
+{a:"eval",t:"theory",ctx:"90% of the samples belong to class 0. A model always predicts class 0.",
+ s:"What are its accuracy and balanced accuracy?",o:["Accuracy 0.9, balanced accuracy 0.9","Accuracy 0.9, balanced accuracy 0.5","Accuracy 0.5, balanced accuracy 0.9","Accuracy 0.1, balanced accuracy 0.5"],ans:[1],
+ w:"Balanced accuracy is the mean recall over classes: recall 1.0 for class 0 and 0.0 for class 1 gives <b>0.5</b>. It exposes models that ignore the minority class, while plain accuracy (0.9) hides it."},
+{a:"eval",t:"theory",s:"A regression model gets R² = −0.2 on the test set. What does this mean?",
+ o:["It explains 20% of the variance","It predicts worse than always predicting the mean of the target","The calculation must be wrong, because R² is never negative","It is slightly better than a dummy model"],ans:[1],
+ w:"R² compares the model with predicting the mean: 1 is perfect, 0 equals the mean, and a <b>negative</b> value is worse than the mean. That can happen on new data."},
+{a:"eval",t:"theory",multi:true,s:"Which statements about MAE and RMSE are true?",
+ o:["Both are in the same units as the target","RMSE punishes large errors more than MAE","RMSE is always greater than or equal to MAE","MAE is always greater than RMSE"],ans:[0,1,2],
+ w:"RMSE squares the errors before averaging, so large errors weigh more and RMSE ≥ MAE. Errors of 1, 1, 1 and 5 give MAE 2.0 but RMSE 2.65. A big gap between them signals some large errors."},
+{a:"eval",t:"theory",s:"What does <code>DummyRegressor()</code> predict with its default settings?",
+ o:["The median of the training target","The mean of the training target, for every sample","Random values","The value of the most important feature"],ans:[1],
+ w:"The default <code>strategy=\"mean\"</code> predicts the training mean, so its R² on new data is about 0. It is the baseline every regression model must beat. <code>DummyClassifier</code>'s default predicts the most frequent class."},
+
+{a:"tune",t:"theory",s:"Why use cross-validation instead of a single train/test split to compare models?",
+ o:["It always gives higher scores","It shows how much the score varies across different splits, using every sample for testing once","It removes the need for a final test set in all cases","It trains the model faster"],ans:[1],
+ w:"One split's score depends on which rows happened to land in the test set. K-fold gives several scores, so you see both the mean and the spread before trusting a difference between models."},
+{a:"tune",t:"theory",s:"How does <code>ShuffleSplit</code> differ from <code>KFold</code>?",
+ o:["<code>ShuffleSplit</code> draws independent random train/test splits, so test sets can overlap","<code>ShuffleSplit</code> keeps the time order","<code>ShuffleSplit</code> uses every sample for testing exactly once","There is no difference"],ans:[0],
+ w:"<code>KFold</code> partitions the data, so each sample is tested exactly once. <code>ShuffleSplit</code> (default 10 splits, 10% test) draws each split at random: some samples are tested several times, some never."},
+{a:"tune",t:"theory",ctx:"A medical dataset has several visits per patient. The model must work for new patients.",
+ s:"Which cross-validation strategy should you use?",o:["<code>KFold</code> with shuffling","<code>GroupKFold</code> with the patient ID as groups","<code>TimeSeriesSplit</code>","<code>StratifiedKFold</code> on the visit date"],ans:[1],
+ w:"With ordinary K-fold, visits of one patient land in both training and test folds, so the model is scored partly on people it has already seen. <code>GroupKFold</code> keeps each patient's visits together."},
+{a:"tune",t:"theory",s:"Which splitter suits data ordered in time, such as daily sales?",
+ o:["<code>KFold(shuffle=True)</code>","<code>TimeSeriesSplit</code>, where training data always comes before test data","<code>ShuffleSplit</code>","<code>LeaveOneOut</code>"],ans:[1],
+ w:"Shuffling would train on the future and test on the past, which is leakage. <code>TimeSeriesSplit</code> uses expanding training windows that always end before their test window."},
+{a:"tune",t:"theory",s:"After a grid search, what is <code>best_score_</code>?",
+ o:["The score of the best model on the test set","The mean cross-validated score of the best parameter combination","The highest score of any single fold","The training score of the refitted model"],ans:[1],
+ w:"It is the mean validation score across the CV folds. Because it is the maximum over many candidates, it is slightly optimistic. Confirm the final model on an untouched test set."},
+{a:"tune",t:"theory",s:"In a validation curve, the training score keeps rising with model complexity while the validation score first rises, then falls. Where is the best setting?",
+ o:["At the highest complexity, where the training score is highest","Where the validation score is highest","At the lowest complexity","Where the two curves are furthest apart"],ans:[1],
+ w:"Left of the peak the model underfits (both scores low); right of it the model overfits (the gap grows). Choose the hyperparameter value with the best <b>validation</b> score."},
+
+{a:"clust",t:"theory",s:"Why does <code>KMeans</code> run several initializations (<code>n_init</code>)?",
+ o:["To find the number of clusters","Because a single start can end in a poor solution; it keeps the run with the lowest inertia","To scale the data","To label outliers"],ans:[1],
+ w:"K-means depends on where the centroids start. Several starts protect against an unlucky one. With the default <code>init=\"k-means++\"</code>, <code>n_init=\"auto\"</code> means a single run, because k-means++ already starts well."},
+{a:"clust",t:"theory",multi:true,s:"Which of these estimators can assign new points with <code>predict</code> after fitting?",
+ o:["<code>KMeans</code>","<code>HDBSCAN</code>","<code>DBSCAN</code>","<code>AgglomerativeClustering</code>"],ans:[0],
+ w:"<code>KMeans</code> assigns a new point to the nearest centroid. HDBSCAN, DBSCAN and agglomerative clustering only label the data they were fitted on, through <code>fit_predict</code> or <code>labels_</code>."},
+{a:"clust",t:"theory",s:"What does the label −1 mean in <code>HDBSCAN().labels_</code>?",
+ o:["The first cluster","A point in a cluster with negative values","Noise: the point belongs to no cluster","A missing value"],ans:[2],
+ w:"Density-based methods (HDBSCAN, DBSCAN) mark points in sparse regions as <b>noise</b> with −1. Count real clusters without it: <code>len(set(labels) - {-1})</code>."},
+{a:"clust",t:"theory",s:"Which clustering metric needs the true labels?",
+ o:["Silhouette score","Inertia","Adjusted Rand index (ARI)","None of them"],ans:[2],
+ w:"ARI (like AMI and V-measure) compares a clustering with known groups: 1 is a perfect match, about 0 is random. Silhouette and inertia use only the data and the cluster assignments."}
+];
+
+const KEY="sk-mock-theory-v1",TOTAL_MS=120*60*1000;
+let st={ans:{},start:null,paused:0,pauseAt:null,marked:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.ans)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+// Paste the URL of your Google Apps Script web app between the quotes (it ends in /exec).
+const SUBMIT_URL="https://script.google.com/macros/s/AKfycbz2egTM06Ef_THWdm1T3z_VQCctRUYkZ9JL1_AtVni9Fv2RD20IRRZh6Nj4Nc_OJjVFLw/exec";
+const EXAM_NAME="Theory exam";
+const pts=q=>q.t==="theory"?1:2;
+const tagT={theory:"Theory, 1 point",read:"Practical: read the code, 2 points",run:"Practical: run in a notebook, 2 points"};
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+const exam=document.getElementById("exam");
+let n=0,html="";
+AREAS.forEach(ar=>{
+  html+=`<h2 class="area-h" id="${ar.id}">${ar.name}</h2><p class="area-p">${ar.p}</p>`;
+  Q.forEach((q,i)=>{if(q.a!==ar.id)return;q.n=++n;q.i=i;
+    html+=`<article class="q" id="q${q.n}" data-i="${i}"><div class="qh"><span class="num">Question ${q.n}</span><span class="tag${q.t==="run"?" run":""}">${tagT[q.t]}</span></div>`+
+    (q.ctx?`<p class="ctx">${q.ctx}</p>`:"")+
+    (q.code?`<div class="codebox"><pre><code>${esc(q.code)}</code></pre><button class="copy" type="button" data-i="${i}">Copy</button></div>`:"")+
+    `<p class="stem">${q.s}</p><p class="how">${q.multi?"Select all answers that apply":"Select a single answer"}</p><div class="opts" role="${q.multi?"group":"radiogroup"}">`+
+    q.o.map((o,j)=>`<label class="opt"><input type="${q.multi?"checkbox":"radio"}" name="a${i}" value="${j}"><span><span class="lt">${"abcdef"[j]})</span> ${o}</span><span class="mk"></span></label>`).join("")+
+    `</div><div class="why"></div></article>`;});
+});
+exam.innerHTML=html;
+const order=[...Q].sort((a,b)=>a.n-b.n);
+document.getElementById("sheet").innerHTML=order.map(q=>`<a href="#q${q.n}" id="s${q.n}">${q.n}</a>`).join("");
+
+const chosen=i=>(st.ans[i]||[]).slice().sort();
+function syncInputs(){Q.forEach((q,i)=>{const sel=chosen(i);document.querySelectorAll(`input[name=a${i}]`).forEach(inp=>{inp.checked=sel.includes(+inp.value);inp.closest(".opt").classList.toggle("sel",inp.checked)})})}
+function progress(){const done=Q.filter((q,i)=>chosen(i).length).length;
+  document.getElementById("progTxt").textContent=`${done} of ${Q.length} answered`;
+  document.getElementById("progBar").style.width=(100*done/Q.length)+"%";
+  order.forEach(q=>{const a=document.getElementById("s"+q.n);a.className=chosen(q.i).length?"done":"";if(st.marked)a.className=isRight(q)?"ok":"no"})}
+const isRight=q=>{const c=chosen(q.i);return c.length===q.ans.length&&c.every((v,k)=>v===[...q.ans].sort()[k])};
+
+exam.addEventListener("change",e=>{const inp=e.target;if(!inp.name||st.marked)return;const i=+inp.name.slice(1),q=Q[i];
+  let sel=chosen(i);const v=+inp.value;
+  if(q.multi)sel=inp.checked?[...sel,v]:sel.filter(x=>x!==v);else sel=[v];
+  st.ans[i]=sel;save();syncInputs();progress()});
+exam.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;
+  navigator.clipboard.writeText(Q[+b.dataset.i].code).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1500)},()=>{b.textContent="Select and copy";});});
+
+// timer
+const clock=document.getElementById("clock"),tBtn=document.getElementById("timerBtn");
+const left=()=>{if(!st.start)return TOTAL_MS;const now=st.pauseAt||Date.now();return Math.max(0,TOTAL_MS-(now-st.start-st.paused))};
+function tick(){const ms=left(),m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);
+  clock.textContent=`${m}:${String(s).padStart(2,"0")}`;clock.classList.toggle("low",ms<10*60000);
+  tBtn.textContent=!st.start?"Start timer":st.pauseAt?"Resume":"Pause";
+  if(st.marked)tBtn.disabled=true;
+  if(st.start&&!st.pauseAt&&ms===0&&!st.marked)mark(true)}
+tBtn.addEventListener("click",()=>{if(!st.start)st.start=Date.now();else if(st.pauseAt){st.paused+=Date.now()-st.pauseAt;st.pauseAt=null}else st.pauseAt=Date.now();save();tick()});
+setInterval(tick,1000);
+
+// marking
+const res=document.getElementById("res");
+const nameEl=document.getElementById("sname"),who=document.getElementById("who");
+nameEl.value=st.name||"";
+nameEl.addEventListener("input",()=>{st.name=nameEl.value.trim();save();who.classList.remove("err")});
+function mark(timeUp){
+  if(!timeUp&&!(st.name||"").trim()){who.classList.add("err");document.getElementById("whoHint").textContent="Please enter your name, then mark the exam.";nameEl.focus();who.scrollIntoView({behavior:"smooth",block:"center"});return}
+  st.marked=true;if(st.start&&!st.pauseAt)st.pauseAt=Date.now();save();render(timeUp)}
+function render(timeUp){
+  let got=0,max=0;const per=AREAS.map(a=>({a,got:0,max:0}));
+  Q.forEach((q,i)=>{const p=pts(q),ok=isRight(q),r=per.find(x=>x.a.id===q.a);max+=p;r.max+=p;if(ok){got+=p;r.got+=p}
+    const art=document.querySelector(`.q[data-i="${i}"]`);art.classList.add("marked");
+    art.querySelectorAll(".opt").forEach((l,j)=>{const inp=l.querySelector("input");inp.disabled=true;const corr=q.ans.includes(j),sel=inp.checked;
+      l.classList.toggle("right",corr);l.classList.toggle("wrong",sel&&!corr);
+      l.querySelector(".mk").textContent=corr?(sel?"Correct":"Correct answer"):(sel?"Your answer":"")});
+    art.querySelector(".why").innerHTML=`<b>${ok?`Right: ${p} of ${p} point${p>1?"s":""}.`:`Not quite: 0 of ${p} point${p>1?"s":""}.`}</b> ${q.w}`;});
+  const pct=Math.round(100*got/max),pass=pct>=70,used=st.start?Math.round((TOTAL_MS-left())/60000):null;
+  res.innerHTML=`<h2>Your result</h2><p class="verdict">${timeUp?"Time is up. ":""}<b>${got} of ${max} points</b>${used!==null?` in ${used} minutes`:""}. ${pass?"That is a pass: the exam needs 70%.":"The exam needs 70%: review the topics below the line."}</p>
+   <p class="send" id="sendMsg"></p><div class="big"><span class="pct ${pass?"pass":"fail"}">${pct}%</span><span>${pass?"Passed":"Not passed yet"}</span></div>
+   <div class="areas">${per.map(r=>{const p=r.max?Math.round(100*r.got/r.max):0;return`<div class="area"><span>${r.a.name}</span><span>${r.got} of ${r.max} points</span><div class="track" title="${p}%"><i style="width:${p}%"></i><s></s></div></div>`}).join("")}</div>
+   <p class="area-p">The line on each bar marks 70%. Each question below now shows the correct answer and an explanation.</p>
+   <div class="resbtns"><button class="btn pri" type="button" id="retry">Start again</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#q1">Review the questions</a></div>`;
+  res.classList.add("on");nameEl.disabled=true;send(per,got,max,pct,pass,used);document.getElementById("markBtn").disabled=true;progress();
+  document.getElementById("retry").addEventListener("click",()=>{st={ans:{},start:null,paused:0,pauseAt:null,marked:false,name:st.name};save();location.hash="";location.reload()});
+  res.scrollIntoView({behavior:"smooth"});
+}
+function send(per,got,max,pct,pass,used){
+  const msg=document.getElementById("sendMsg");
+  if(!SUBMIT_URL){msg.textContent="Results are not being collected for this copy of the exam.";return}
+  if(st.sent){msg.className="send ok";msg.textContent="Your result has been sent to your instructor.";return}
+  const L="abcdef",cols=["Name","Score %","Points","Max points","Passed","Minutes used"],vals=[st.name||"(no name)",pct,got,max,pass?"yes":"no",used===null?"":used];
+  per.forEach(r=>{cols.push(`${r.a.name} (of ${r.max})`);vals.push(r.got)});
+  const wrong=order.filter(q=>!isRight(q)).map(q=>q.n);
+  cols.push("Wrong questions");vals.push(wrong.join(", "));
+  order.forEach(q=>{const c=chosen(q.i);cols.push("Q"+q.n);vals.push((c.length?c.map(j=>L[j]).join(", "):"no answer")+(isRight(q)?" ✔":" ✘"))});
+  msg.className="send";msg.textContent="Sending your result to your instructor…";
+  fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({exam:EXAM_NAME,columns:cols,values:vals})})
+   .then(()=>{st.sent=true;save();msg.className="send ok";msg.textContent="Your result has been sent to your instructor."})
+   .catch(()=>{msg.className="send bad";msg.innerHTML='Your result could not be sent. Check your internet connection, then <button class="btn" type="button" id="resend">Send again</button>';
+     document.getElementById("resend").addEventListener("click",()=>send(per,got,max,pct,pass,used))});
+}
+document.getElementById("markBtn").addEventListener("click",()=>mark(false));
+
+syncInputs();progress();tick();
+if(st.marked)render(false);
+}
+</script>
+</body>
+</html>
