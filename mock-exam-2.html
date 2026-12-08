@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scikit-learn Mock Exam 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, exam-room; nothing decorative competes with the questions
+   IDEA: a printed exam booklet with an answer sheet that marks itself
+   PICTURE: the live answer sheet: timer, 32 numbered answer boxes, the score by topic once submitted
+   COLOUR and TYPE: white paper, ink #14110f, ultramarine #1d2bd8; Spectral for questions, Inter for the interface
+   LAYOUT: one reading column; sticky answer bar; results sheet above the booklet after marking */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5f5c66,#a3a1b3);--line:light-dark(#e3e2ea,#262838);--soft:light-dark(#f4f4f8,#151726);--acc:light-dark(#1d2bd8,#8f99ff);--accs:light-dark(#e9ebfd,#1c2152);--ok:light-dark(#0b7a3e,#5fd394);--oks:light-dark(#e5f5ec,#10301f);--bad:light-dark(#b42318,#ff8a80);--bads:light-dark(#fdecea,#3a1514);--code:light-dark(#f6f6f9,#12131f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.stem{font-family:Spectral,Georgia,serif;font-weight:600}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+html{scroll-padding-top:190px}@media(max-width:600px){html{scroll-padding-top:150px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:clamp(28px,5vw,56px) 0 20px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+.lede{color:var(--mut);margin:0 0 18px;max-width:66ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.facts li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
+.facts b{font-weight:600}
+.note{font-size:14px;color:var(--mut);border-left:3px solid var(--acc);padding:2px 0 2px 12px;margin:16px 0 0}
+.note a{color:var(--acc)}
+.py{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:15px}
+.py p{margin:0 0 10px}.py p:last-child{margin:0}
+.pyrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#pyStatus{color:var(--mut);font-size:14px}#pyStatus.ok{color:var(--ok)}#pyStatus.bad{color:var(--bad)}
+.who{display:grid;gap:6px;max-width:420px;margin:20px 0 0}
+.who label{font-weight:600;font-size:15px}
+.who input{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.who .hint{margin:0;font-size:13px;color:var(--mut)}
+.who.err input{border-color:var(--bad)}.who.err .hint{color:var(--bad)}
+</style>
+<header class="wrap top">
+  <h1>scikit-learn Associate Practitioner mock exam 2</h1>
+  <p class="lede">A second practice exam with all-new questions, in the official format: multiple-choice theory questions, business cases and practical questions where you write and run your own scikit-learn code. Answer everything, then mark it to see your score by topic and an explanation for every question.</p>
+  <ul class="facts">
+    <li><b>32</b> questions</li>
+    <li><b>120</b> minutes</li>
+    <li>Pass mark <b>70%</b></li>
+    <li>Theory <b>1 point</b>, practical <b>2 points</b></li>
+  </ul>
+  <p class="note">Unofficial practice material for our course, not real exam questions. It follows the format Probabl publishes: 32 multiple-choice questions including code-reading items, 120 minutes, 70% to pass, JupyterLite and the scikit-learn documentation allowed. Answers were computed with scikit-learn 1.9.1.</p>
+  <div class="py">
+    <p><b>Built-in Python.</b> Practical questions have a code editor that runs Python and scikit-learn in your browser, like the JupyterLite notebook in the real exam. Python downloads the first time you run code: about 30 MB, 20 to 60 seconds. Variables are shared between editors, as in a notebook.</p>
+    <p class="pyrow"><button class="btn" type="button" id="pyStart">Start Python now</button><span id="pyStatus">Python is not loaded yet.</span></p>
+  </div>
+  <div class="who" id="who">
+    <label for="sname">Your name</label>
+    <input id="sname" type="text" autocomplete="name" maxlength="80" placeholder="First and last name">
+    <p class="hint" id="whoHint">When you mark the exam, your name, score and answers are sent to your instructor.</p>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.clock{font:600 22px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:4.6em}
+.clock.low{color:var(--bad)}
+.prog{flex:1 1 160px;font-size:14px;color:var(--mut)}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-theme=dark] .btn.pri{color:#0d0e18}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{color:#0d0e18}}
+.sheet{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 12px}
+.sheet a{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line);font-size:13px;color:var(--mut);text-decoration:none;font-variant-numeric:tabular-nums}
+.sheet a.done{background:var(--accs);border-color:var(--acc);color:var(--acc);font-weight:600}
+.sheet a.ok{background:var(--oks);border-color:var(--ok);color:var(--ok)}
+.sheet a.no{background:var(--bads);border-color:var(--bad);color:var(--bad)}
+@media(max-width:600px){.clock{font-size:19px}.sheet{flex-wrap:nowrap;overflow-x:auto;padding-bottom:10px}.sheet a{flex:none;width:32px;height:32px}.bar .wrap{gap:8px 10px;padding-block:8px}}
+</style>
+<div class="bar" role="region" aria-label="Exam controls">
+  <div class="wrap">
+    <div class="clock" id="clock" aria-live="off">120:00</div>
+    <button class="btn" id="timerBtn" type="button">Start timer</button>
+    <div class="prog"><span id="progTxt">0 of 32 answered</span><div class="meter"><i id="progBar"></i></div></div>
+    <button class="btn pri" id="markBtn" type="button">Mark my exam</button>
+  </div>
+  <div class="wrap"><nav class="sheet" id="sheet" aria-label="Answer sheet"></nav></div>
+</div>
+
+<style>
+.res{display:none;padding:28px 0 8px}
+.res.on{display:block}
+.res h2{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 6px}
+.verdict{font-size:17px;margin:0 0 18px;color:var(--mut)}
+.verdict b{color:var(--ink)}
+.big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.big .pct{font:600 clamp(48px,9vw,72px)/1 Spectral,serif;font-variant-numeric:tabular-nums}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+.areas{display:grid;gap:12px;margin:0 0 18px}
+.area{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.area .track{grid-column:1/-1;height:10px;background:var(--line);border-radius:5px;position:relative;overflow:hidden}
+.area .track i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--acc)}
+.area .track s{position:absolute;top:-3px;bottom:-3px;left:70%;width:2px;background:var(--ink);opacity:.5}
+.area span:last-of-type{font-variant-numeric:tabular-nums;color:var(--mut)}
+.resbtns{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<section class="wrap res" id="res" aria-live="polite"></section>
+
+<style>
+.area-h{font-size:clamp(24px,3.4vw,30px);line-height:1.15;margin:44px 0 4px;padding-top:8px}
+.area-p{color:var(--mut);margin:0 0 8px;font-size:15px}
+.q{border-top:1px solid var(--line);padding:26px 0 22px}
+.qh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:13px}
+.num{font:600 15px Inter,sans-serif;color:var(--acc)}
+.tag{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mut)}
+.tag.run{border-color:var(--acc);color:var(--acc)}
+.stem{font-size:19px;line-height:1.45;margin:0 0 12px;font-weight:500}
+.stem code,.opt code,.why code,.ctx code{font-size:.85em;background:var(--code);padding:1px 5px;border-radius:4px}
+.opt span,.stem,.why,.ctx{overflow-wrap:anywhere}
+.ctx{margin:0 0 12px;font-size:16px}
+.codebox{position:relative;margin:0 0 14px}
+.codebox pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0;line-height:1.5}
+.copy{position:absolute;top:8px;right:8px;min-height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-size:13px}
+.ed{margin:0 0 14px}
+.code{display:block;width:100%;min-height:150px;resize:vertical;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;tab-size:4;white-space:pre;overflow:auto}
+.code:focus{border-color:var(--acc)}
+.edbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}
+.edbar .k{font-size:13px;color:var(--mut)}
+.out{margin:8px 0 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto}
+.out.err{border-color:var(--bad);color:var(--bad)}
+.why details{margin-top:10px}.why summary{cursor:pointer;font-weight:600}.why pre{background:var(--code);border-radius:8px;padding:10px 12px;margin:8px 0 0}
+.how{font-size:14px;color:var(--mut);margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--acc)}
+.opt input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--acc);flex:none}
+.opt.sel{border-color:var(--acc);background:var(--accs)}
+.opt.right{border-color:var(--ok);background:var(--oks)}
+.opt.wrong{border-color:var(--bad);background:var(--bads)}
+.opt .mk{margin-left:auto;font-size:13px;font-weight:600;flex:none}
+.lt{font-weight:600;color:var(--mut);margin-right:2px}
+.send{font-size:15px;margin:0 0 16px}.send.ok{color:var(--ok)}.send.bad{color:var(--bad)}
+.why{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px}
+.marked .why{display:block}
+.why b{font-weight:600}
+</style>
+<main class="wrap" id="exam"></main>
+
+<style>
+footer{border-top:1px solid var(--line);margin-top:48px;padding:24px 0 40px;font-size:14px;color:var(--mut)}
+footer a{color:var(--acc)}
+</style>
+<footer class="wrap">
+  <p>Topics follow Probabl's official Associate preparation track on <a href="https://skolar.probabl.ai/en/">Skolar</a>: machine learning concepts, the predictive modeling pipeline, model evaluation, model selection and tuning, and clustering. The question style follows the quizzes in Probabl's free <a href="https://github.com/probabl-ai/scikit-learn-course">scikit-learn course</a>. Your answers and timer are saved in this browser only.</p>
+</footer>
+
+<script>
+{
+const AREAS=[
+ {id:"concepts",name:"Machine learning concepts",p:"Business cases, targets, leakage, data splits and choosing a model family."},
+ {id:"prep",name:"Data preprocessing and pipelines",p:"Transformations, encoders, imputation, column handling and pipeline parameters."},
+ {id:"eval",name:"Model building and evaluation",p:"Classification reports, confusion matrices, thresholds, baselines and regression errors."},
+ {id:"tune",name:"Model selection, validation and tuning",p:"Splitting strategies, searches and learning curves."},
+ {id:"linear",name:"Linear models",p:"Lasso, Ridge and ElasticNet."},
+ {id:"clust",name:"Clustering",p:"K-means, HDBSCAN and the effect of scaling."}
+];
+const W="\n\n# Your code here\n";
+const Q=[
+/* ---------------- concepts (theory) ---------------- */
+{a:"concepts",t:"theory",ctx:"A streaming service has a table with one row per customer: monthly fee, contract length, number of support calls, customer ID, and the column <code>cancelled_within_3_months</code> (yes/no). It wants to know which current customers are likely to cancel.",
+ s:"Which column is the target?",o:["<code>monthly_fee</code>","<code>contract_length</code>","<code>cancelled_within_3_months</code>","<code>customer_id</code>"],ans:[2],
+ w:"The target is what the model must predict: whether a customer cancels. It is a yes/no value, so this is binary <b>classification</b>. The customer ID is just a label for the row and should not be used as a feature either: it carries no general information."},
+{a:"concepts",t:"theory",ctx:"A bank builds a model that decides, at application time, whether a new loan applicant will default.",
+ s:"Which feature would cause data leakage?",o:["The applicant's income","The applicant's existing debts","The number of late payments during the first year of the loan","The requested loan amount"],ans:[2],
+ w:"Late payments on <b>this</b> loan only exist after the loan has been granted, so they are unknown at application time. The model would look excellent in testing and fail in production. Ask for every feature: will I know this value at the moment I make the prediction?"},
+{a:"concepts",t:"theory",s:"You split your data into training, validation and test sets. What is the test set for?",
+ o:["Choosing hyperparameters","Fitting the scaler","A final, one-time estimate of performance on new data, after all choices are made","Training the final model"],ans:[2],
+ w:"Hyperparameters are chosen on validation data (or with cross-validation on the training set). If you keep checking the test set while making choices, it stops being “new” data and its score becomes optimistic."},
+{a:"concepts",t:"theory",ctx:"A dataset has 80 patients and 500 gene-expression features.",
+ s:"Which risk is the most serious, and what helps?",
+ o:["Underfitting; use a more flexible model","Overfitting, because the model has many features to fit noise with; use regularization or feature selection","No risk: more features always help","Data leakage; remove the target"],ans:[1],
+ w:"With far more features than samples, a model can fit the training data perfectly by chance: high variance. Regularization (Ridge, Lasso), feature selection, simpler models and cross-validated evaluation are the standard defences."},
+{a:"concepts",t:"theory",ctx:"A small company has a table of 2,000 customers with 15 numerical and categorical columns, and wants to predict which customers will buy again.",
+ s:"Which approach is the most sensible starting point?",
+ o:["A large deep neural network, because deep learning is always more accurate","A dummy baseline, then models for tabular data such as logistic regression or gradient-boosted trees","Clustering, because the dataset is small","No model: 2,000 rows are too few for any machine learning"],ans:[1],
+ w:"For small and medium tabular datasets, linear models and tree ensembles (random forests, <code>HistGradientBoostingClassifier</code>) are usually as accurate as deep learning or better, and they are faster and easier to explain. Deep learning shines on images, sound and text. Always start with a baseline."},
+
+/* ---------------- preprocessing (theory) ---------------- */
+{a:"prep",t:"theory",s:"A feature such as <code>income</code> is strongly right-skewed: most values are small, a few are huge. Which step is a common way to help a linear model?",
+ o:["One-hot encode it","Apply a log transform, for example <code>FunctionTransformer(np.log1p)</code> in the pipeline","Drop all rows with large incomes","Sort the rows by income"],ans:[1],
+ w:"A log compresses large values, so the few huge incomes no longer dominate the fit. <code>np.log1p</code> computes log(1 + x), so zeros are allowed. Put it in the pipeline so it is applied the same way to new data. <code>StandardScaler</code> alone would not change the skew."},
+{a:"prep",t:"theory",s:"A <code>ColumnTransformer</code> lists transformers for some columns and has <code>remainder=\"passthrough\"</code>. What happens to the columns that are not listed?",
+ o:["They are dropped","They are kept unchanged and added to the output","They are scaled automatically","An error is raised"],ans:[1],
+ w:"The default <code>remainder=\"drop\"</code> removes unlisted columns silently. <code>\"passthrough\"</code> keeps them as they are, appended after the transformed columns. You can also pass a transformer as <code>remainder</code>."},
+{a:"prep",t:"theory",s:"A pipeline is built as <code>Pipeline([(\"scaler\", StandardScaler()), (\"clf\", LogisticRegression())])</code>. Which key tunes <code>C</code> in <code>GridSearchCV</code>?",
+ o:["<code>\"C\"</code>","<code>\"clf__C\"</code>","<code>\"logisticregression__C\"</code>","<code>\"clf.C\"</code>"],ans:[1],
+ w:"With <code>Pipeline</code> you choose the step names yourself, so the key is your step name, two underscores, and the parameter: <code>clf__C</code>. <code>logisticregression__C</code> would be right only with <code>make_pipeline</code>, which names steps after their classes."},
+
+/* ---------------- preprocessing (practical) ---------------- */
+{a:"prep",t:"run",multi:true,task:"Split the wine data with <code>train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)</code>. Fit a <code>StandardScaler</code> on the training set, then transform both sets. Look at the mean and standard deviation of each column.",
+ s:"Select the correct statements.",
+ o:["Every column of the scaled training set has mean 0 and standard deviation 1","The columns of the scaled test set have means close to, but not exactly, 0","Every column of the scaled test set has standard deviation exactly 1","The test set has 45 rows and 13 columns"],ans:[0,1,3],
+ w:"The scaler learns the training mean and standard deviation, so only the training set is exactly centred. The test set is transformed with the <b>training</b> statistics: its means range from about −0.20 to 0.22 and its standard deviations from 0.80 to 1.14. That is correct behaviour, not a bug.",
+ starter:"from sklearn.datasets import load_wine\nX, y = load_wine(return_X_y=True)"+W,
+ code:`from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_wine(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)
+scaler = StandardScaler().fit(X_train)
+train_s, test_s = scaler.transform(X_train), scaler.transform(X_test)
+print(train_s.mean(axis=0).round(3), train_s.std(axis=0).round(3))
+print(test_s.mean(axis=0).round(3), test_s.std(axis=0).round(3))
+print(X_test.shape)`},
+{a:"prep",t:"run",task:"One-hot encode both columns of <code>df</code> with <code>OneHotEncoder(drop=\"first\")</code> and <code>fit_transform</code>.",
+ s:"What is the shape of the result?",o:["<code>(6, 2)</code>","<code>(6, 5)</code>","<code>(6, 7)</code>","<code>(6, 9)</code>"],ans:[1],
+ w:"<code>color</code> has 3 categories and <code>size</code> has 4. Without dropping, that gives 3 + 4 = 7 columns. <code>drop=\"first\"</code> removes one column per feature: 2 + 3 = <b>5</b>. The dropped category is shown by zeros in the remaining columns; dropping avoids perfect collinearity in unregularized linear models.",
+ starter:`import pandas as pd
+df = pd.DataFrame({
+    "color": ["red", "green", "blue", "green", "red", "blue"],
+    "size":  ["S", "M", "L", "XL", "M", "S"],
+})`+W,
+ code:`import pandas as pd
+from sklearn.preprocessing import OneHotEncoder
+
+df = pd.DataFrame({
+    "color": ["red", "green", "blue", "green", "red", "blue"],
+    "size":  ["S", "M", "L", "XL", "M", "S"],
+})
+encoder = OneHotEncoder(drop="first")
+print(encoder.fit_transform(df).shape)
+print(encoder.get_feature_names_out())`},
+{a:"prep",t:"run",task:"Encode the column <code>level</code> with <code>OrdinalEncoder()</code> using its default settings, then transform the three values below.",
+ s:"Which numbers do “low”, “medium” and “high” get?",
+ o:["low = 0, medium = 1, high = 2","low = 1, medium = 2, high = 0","low = 2, medium = 1, high = 0","All three get 0"],ans:[1],
+ w:"By default, <code>OrdinalEncoder</code> sorts the categories <b>alphabetically</b>: high, low, medium. So high = 0, low = 1, medium = 2, which is not the real order. Pass the order yourself: <code>OrdinalEncoder(categories=[[\"low\", \"medium\", \"high\"]])</code> gives 0, 1, 2.",
+ starter:`import pandas as pd
+train = pd.DataFrame({"level": ["low", "medium", "high", "medium"]})
+values = pd.DataFrame({"level": ["low", "medium", "high"]})`+W,
+ code:`import pandas as pd
+from sklearn.preprocessing import OrdinalEncoder
+
+train = pd.DataFrame({"level": ["low", "medium", "high", "medium"]})
+values = pd.DataFrame({"level": ["low", "medium", "high"]})
+encoder = OrdinalEncoder().fit(train)
+print(encoder.categories_)
+print(encoder.transform(values).ravel())`},
+{a:"prep",t:"run",multi:true,task:"Apply <code>SimpleImputer(add_indicator=True)</code> to <code>df</code> with <code>fit_transform</code>, and print the result and <code>get_feature_names_out()</code>.",
+ s:"Select the correct statements.",
+ o:["The result has 3 columns","The missing incomes are filled with about 4233.33","The extra column is 1 for the rows where income was missing","An extra indicator column is also added for <code>age</code>"],ans:[0,1,2],
+ w:"The default strategy is the mean of the observed incomes: (3000 + 4500 + 5200) / 3 ≈ 4233.33. <code>add_indicator=True</code> adds one 0/1 column per feature that had missing values <b>during fit</b>, here only <code>income</code>, so the output has 2 + 1 = 3 columns. The indicator lets a model learn whether missingness itself is informative.",
+ starter:`import numpy as np
+import pandas as pd
+df = pd.DataFrame({"income": [3000, np.nan, 4500, 5200, np.nan],
+                   "age":    [25, 40, 35, 50, 29]})`+W,
+ code:`import numpy as np
+import pandas as pd
+from sklearn.impute import SimpleImputer
+
+df = pd.DataFrame({"income": [3000, np.nan, 4500, 5200, np.nan],
+                   "age":    [25, 40, 35, 50, 29]})
+imputer = SimpleImputer(add_indicator=True)
+print(imputer.fit_transform(df))
+print(imputer.get_feature_names_out())`},
+
+/* ---------------- evaluation (theory) ---------------- */
+{a:"eval",t:"theory",s:"A classifier has a ROC AUC of 0.5 on the test set. What does that mean?",
+ o:["It is correct half of the time on every class","It ranks positive and negative samples no better than random guessing","It is perfect on half of the classes","Its precision is 0.5"],ans:[1],
+ w:"ROC AUC is the probability that a random positive sample gets a higher score than a random negative one. 1.0 is a perfect ranking, 0.5 is chance. It needs scores or probabilities (<code>predict_proba</code> or <code>decision_function</code>), not hard labels."},
+{a:"eval",t:"theory",ctx:"In a classification report, a rare class has recall 0.20 while the two large classes have recall 0.95.",
+ s:"Which average shows the problem most clearly?",o:["The weighted average, because it uses the class sizes","The macro average, because every class counts equally","Accuracy","The support column"],ans:[1],
+ w:"The macro average is the plain mean over classes, so the poor rare class pulls it down: (0.20 + 0.95 + 0.95) / 3 = 0.70. The weighted average weights by support, so the large classes dominate and hide the problem."},
+{a:"eval",t:"theory",s:"You lower the decision threshold of a binary classifier from 0.5 to 0.3. What typically happens?",
+ o:["Recall rises and precision falls","Precision rises and recall falls","Both rise","Nothing: the threshold only affects <code>predict_proba</code>"],ans:[0],
+ w:"A lower threshold labels more samples positive, so fewer real positives are missed (recall up) but more negatives are flagged by mistake (precision down). <code>TunedThresholdClassifierCV</code> can choose a threshold by cross-validation."},
+
+/* ---------------- evaluation (practical) ---------------- */
+{a:"eval",t:"run",multi:true,task:"Split the wine data with <code>train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)</code>. Fit a pipeline of <code>StandardScaler</code> and <code>LogisticRegression</code> on the training set and compute the confusion matrix and accuracy on the test set.",
+ s:"Select the correct statements.",o:["The confusion matrix is 3 × 3","The test accuracy is at least 0.95","The confusion matrix is 2 × 2, because confusion matrices are binary","The test accuracy is below 0.80"],ans:[0,1],
+ w:"Wine has 3 classes, so the confusion matrix has 3 rows (true classes) and 3 columns (predicted classes). Here all 45 test wines are classified correctly: <code>[[15, 0, 0], [0, 18, 0], [0, 0, 12]]</code>, accuracy 1.0. Off-diagonal cells would show which classes get confused.",
+ starter:"from sklearn.datasets import load_wine\nX, y = load_wine(return_X_y=True)"+W,
+ code:`from sklearn.datasets import load_wine
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_wine(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)
+model = make_pipeline(StandardScaler(), LogisticRegression()).fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print(confusion_matrix(y_test, y_pred))
+print(accuracy_score(y_test, y_pred))`},
+{a:"eval",t:"run",multi:true,task:"Split the breast cancer data with <code>train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)</code>. Fit <code>DecisionTreeClassifier(max_depth=3, random_state=0)</code> on the training set and print the <code>classification_report</code> for the test set.",
+ s:"Select the correct statements.",o:["The recall of class 1 is higher than the recall of class 0","The support of class 0 is 53","The accuracy is above 0.90","The precision of class 0 is below 0.80"],ans:[0,1,2],
+ w:"Class 0 (malignant): precision 0.94, recall 0.91, support 53. Class 1 (benign): precision 0.95, recall 0.97, support 90. Accuracy 0.94. <b>Support</b> is the number of true samples of each class in the test set. A recall of 0.91 for class 0 means 48 of the 53 malignant tumours are found and 5 are missed: the errors a clinic would care about most.",
+ starter:"from sklearn.datasets import load_breast_cancer\nX, y = load_breast_cancer(return_X_y=True)"+W,
+ code:`from sklearn.datasets import load_breast_cancer
+from sklearn.metrics import classification_report
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
+tree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_train, y_train)
+print(classification_report(y_test, tree.predict(X_test)))`},
+{a:"eval",t:"run",multi:true,task:"Split the diabetes data with <code>train_test_split(X, y, test_size=0.25, random_state=0)</code>. Fit a <code>LinearRegression</code> on the training set and compute the MAE, RMSE and R² on the test set.",
+ s:"Select the correct statements.",o:["The MAE is between 40 and 50","The RMSE is larger than the MAE","The R² is between 0.3 and 0.4","The R² is above 0.9"],ans:[0,1,2],
+ w:"MAE ≈ 45.1, RMSE ≈ 56.4, R² ≈ 0.36. RMSE is always at least the MAE because it squares the errors, so large errors count more. Both are in the units of the target (the progression score). This split gives a lower R² than the cross-validated 0.48: a single split can be lucky or unlucky.",
+ starter:"from sklearn.datasets import load_diabetes\nX, y = load_diabetes(return_X_y=True)"+W,
+ code:`from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
+from sklearn.model_selection import train_test_split
+
+X, y = load_diabetes(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)
+y_pred = LinearRegression().fit(X_train, y_train).predict(X_test)
+print(mean_absolute_error(y_test, y_pred), root_mean_squared_error(y_test, y_pred), r2_score(y_test, y_pred))`},
+{a:"eval",t:"run",task:"Evaluate <code>DummyClassifier()</code> (default settings) on the wine data with <code>cross_val_score</code> and <code>cv=5</code>, once with the default scoring and once with <code>scoring=\"balanced_accuracy\"</code>.",
+ s:"What are the mean accuracy and the mean balanced accuracy?",
+ o:["Accuracy ≈ 0.33, balanced accuracy ≈ 0.40","Accuracy ≈ 0.40, balanced accuracy ≈ 0.33","Both ≈ 0.50","Both ≈ 0.90"],ans:[1],
+ w:"The classes have 59, 71 and 48 wines. Always predicting the largest class gives 71 / 178 ≈ <b>0.40</b> accuracy. Balanced accuracy is the mean recall per class: 1.0 for that class and 0 for the other two, so (1 + 0 + 0) / 3 ≈ <b>0.33</b>, which equals 1 / number of classes for any constant guess.",
+ starter:"from sklearn.datasets import load_wine\nX, y = load_wine(return_X_y=True)"+W,
+ code:`from sklearn.datasets import load_wine
+from sklearn.dummy import DummyClassifier
+from sklearn.model_selection import cross_val_score
+
+X, y = load_wine(return_X_y=True)
+print(cross_val_score(DummyClassifier(), X, y, cv=5).mean())
+print(cross_val_score(DummyClassifier(), X, y, cv=5, scoring="balanced_accuracy").mean())`},
+
+/* ---------------- tuning (theory) ---------------- */
+{a:"tune",t:"theory",s:"After running <code>cross_val_score(model, X, y, cv=5)</code>, what is the state of <code>model</code>?",
+ o:["It is fitted on the last training fold","It is fitted on all of <code>X</code>","It is still unfitted: cross-validation fits copies (clones) of it","It is fitted on the fold with the best score"],ans:[2],
+ w:"Cross-validation clones the estimator for each fold, so the object you passed is untouched. To get a model for predictions, call <code>model.fit(X_train, y_train)</code> yourself, or use <code>cross_validate(..., return_estimator=True)</code> to keep the fold models."},
+{a:"tune",t:"theory",s:"What does <code>GridSearchCV(model, param_grid, scoring=\"recall\")</code> optimise?",
+ o:["Accuracy, always","The mean cross-validated recall: the combination with the highest recall wins","Recall on the test set","Recall on the training folds"],ans:[1],
+ w:"<code>scoring</code> decides how each combination is judged in cross-validation, and therefore which one is chosen. Pick the metric that matches the business goal, here finding as many positives as possible."},
+{a:"tune",t:"theory",s:"What changes when you create <code>GridSearchCV(..., refit=False)</code>?",
+ o:["Nothing","The search finds <code>best_params_</code> but does not refit a final model, so <code>search.predict</code> is not available","The search no longer uses cross-validation","It only tries the first parameter combination"],ans:[1],
+ w:"With <code>refit=False</code> the results (<code>cv_results_</code>, <code>best_params_</code>) are still available, but there is no <code>best_estimator_</code>, and calling <code>predict</code> raises an <code>AttributeError</code>. This is useful when you only want to compare settings."},
+
+/* ---------------- tuning (practical) ---------------- */
+{a:"tune",t:"run",multi:true,task:"The iris data is sorted by class (50 setosa, then 50 versicolor, then 50 virginica). Evaluate a pipeline of <code>StandardScaler</code> and <code>LogisticRegression</code> with <code>cross_val_score</code> three times: with <code>cv=KFold(3)</code>, with <code>cv=StratifiedKFold(3)</code>, and with <code>cv=3</code>. Print the fold scores.",
+ s:"Select the correct statements.",
+ o:["With <code>KFold(3)</code>, every fold scores 0.0","With <code>StratifiedKFold(3)</code>, every fold scores above 0.9","<code>cv=3</code> gives the same scores as <code>StratifiedKFold(3)</code>","<code>cv=3</code> gives the same scores as <code>KFold(3)</code>"],ans:[0,1,2],
+ w:"Unshuffled <code>KFold(3)</code> puts each class entirely into one test fold, so the model is tested on a class it never saw: accuracy <b>0.0</b> in every fold. <code>StratifiedKFold</code> keeps the class mix in every fold (0.98, 0.96, 0.96). An integer <code>cv</code> with a classifier uses <code>StratifiedKFold</code>, which is why it matches. Shuffling (<code>KFold(3, shuffle=True, random_state=0)</code>) also fixes it.",
+ starter:"from sklearn.datasets import load_iris\nX, y = load_iris(return_X_y=True)"+W,
+ code:`from sklearn.datasets import load_iris
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import KFold, StratifiedKFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_iris(return_X_y=True)
+model = make_pipeline(StandardScaler(), LogisticRegression())
+print(cross_val_score(model, X, y, cv=KFold(3)))
+print(cross_val_score(model, X, y, cv=StratifiedKFold(3)))
+print(cross_val_score(model, X, y, cv=3))`},
+{a:"tune",t:"run",task:"Run <code>RandomizedSearchCV</code> on a pipeline of <code>StandardScaler</code> and <code>LogisticRegression</code>, sampling <code>logisticregression__C</code> from <code>loguniform(1e-3, 1e2)</code> (from <code>scipy.stats</code>), with <code>n_iter=10</code>, <code>cv=5</code> and <code>random_state=0</code>. Fit it on the iris data and check <code>len(search.cv_results_[\"params\"])</code> and <code>search.n_splits_</code>.",
+ s:"Counting the final refit, how many times is the pipeline fitted in total?",o:["10","15","50","51"],ans:[3],
+ w:"A randomized search tries exactly <code>n_iter</code> = 10 combinations, each on 5 folds: 50 fits, plus 1 refit of the best combination on all the data: <b>51</b>. The budget stays the same however large the search space is, which is its advantage over a grid search.",
+ starter:"from sklearn.datasets import load_iris\nfrom scipy.stats import loguniform\nX, y = load_iris(return_X_y=True)"+W,
+ code:`from scipy.stats import loguniform
+from sklearn.datasets import load_iris
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import RandomizedSearchCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_iris(return_X_y=True)
+model = make_pipeline(StandardScaler(), LogisticRegression())
+search = RandomizedSearchCV(model, {"logisticregression__C": loguniform(1e-3, 1e2)},
+                            n_iter=10, cv=5, random_state=0).fit(X, y)
+n = len(search.cv_results_["params"])
+print(n, search.n_splits_, n * search.n_splits_ + 1)`},
+{a:"tune",t:"run",multi:true,task:"Tune <code>max_depth</code> of <code>DecisionTreeClassifier(random_state=0)</code> on the wine data with <code>GridSearchCV</code> over 1, 2, 3, 4, 5 and <code>None</code>, using <code>cv=5</code>. Look at <code>best_params_</code> and the mean test score of each depth.",
+ s:"Select the correct statements.",o:["The best <code>max_depth</code> is 4","<code>max_depth=1</code> scores below 0.70: the tree underfits","A fully grown tree (<code>None</code>) scores lower than the best depth","Deeper trees always score higher"],ans:[0,1,2],
+ w:"Mean scores: 0.65, 0.82, 0.89, <b>0.92</b> (depth 4), 0.89, 0.89 (None). One split cannot separate three classes, so depth 1 underfits. Beyond depth 4 the tree starts fitting noise and the score drops slightly: the validation curve in action.",
+ starter:"from sklearn.datasets import load_wine\nX, y = load_wine(return_X_y=True)"+W,
+ code:`from sklearn.datasets import load_wine
+from sklearn.model_selection import GridSearchCV
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_wine(return_X_y=True)
+search = GridSearchCV(DecisionTreeClassifier(random_state=0),
+                      {"max_depth": [1, 2, 3, 4, 5, None]}, cv=5).fit(X, y)
+print(search.best_params_)
+print(search.cv_results_["mean_test_score"].round(3))`},
+{a:"tune",t:"run",multi:true,task:"Compute a learning curve for a pipeline of <code>StandardScaler</code> and <code>LogisticRegression(max_iter=1000)</code> on the digits data with <code>learning_curve(model, X, y, train_sizes=[0.1, 0.3, 0.6, 1.0], cv=5)</code>. Print the mean train and test scores for each size.",
+ s:"Select the correct statements.",o:["The mean test score with the largest training set is clearly higher than with the smallest","The mean train score stays close to 1.0 for every size","With the largest training set, the mean test score is at least 0.90","The gap between train and test scores grows as the training set grows"],ans:[0,1,2],
+ w:"Test scores: 0.78, 0.88, 0.92, 0.92 for 143 to 1,437 training images; train scores stay at about 1.0. More data reduces overfitting, so the gap <b>shrinks</b>, and the curve flattens at the end: more data of the same kind would now help little.",
+ starter:"from sklearn.datasets import load_digits\nX, y = load_digits(return_X_y=True)"+W,
+ code:`from sklearn.datasets import load_digits
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import learning_curve
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_digits(return_X_y=True)
+model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+sizes, train_scores, test_scores = learning_curve(model, X, y, train_sizes=[0.1, 0.3, 0.6, 1.0], cv=5)
+print(sizes)
+print(train_scores.mean(axis=1).round(3))
+print(test_scores.mean(axis=1).round(3))`},
+
+/* ---------------- linear ---------------- */
+{a:"linear",t:"theory",s:"What is <code>ElasticNet(alpha=0.5, l1_ratio=1.0)</code> equivalent to?",
+ o:["<code>Ridge(alpha=0.5)</code>","<code>Lasso(alpha=0.5)</code>","<code>LinearRegression()</code>","<code>LogisticRegression(C=0.5)</code>"],ans:[1],
+ w:"<code>l1_ratio</code> mixes the two penalties: 1.0 is pure L1 (Lasso), values near 0 are mostly L2 (Ridge-like). The default <code>l1_ratio=0.5</code> mixes them equally, which can set coefficients to zero while handling correlated features more gently than Lasso."},
+{a:"linear",t:"run",multi:true,task:"Standardize the diabetes features with <code>StandardScaler</code>, then fit <code>Lasso(alpha=a)</code> for <code>a</code> in 0.1, 1, 5, 10 and 20. For each alpha, count the coefficients that are not zero, and look at which features remain at <code>alpha=10</code>.",
+ s:"Select the correct statements.",o:["A larger <code>alpha</code> leaves fewer non-zero coefficients","At <code>alpha=10</code>, exactly 4 coefficients are non-zero","<code>bmi</code> keeps a non-zero coefficient at <code>alpha=10</code>","At <code>alpha=0.1</code>, all coefficients are 0"],ans:[0,1,2],
+ w:"Non-zero coefficients: 9, 7, 5, <b>4</b>, 3 for alpha 0.1 to 20. At alpha 10, only bmi, bp, s3 and s5 remain. Lasso's L1 penalty pushes weak coefficients to exactly zero, so it selects features; Ridge would only shrink them.",
+ starter:"from sklearn.datasets import load_diabetes\ndata = load_diabetes()\nX, y, names = data.data, data.target, data.feature_names"+W,
+ code:`from sklearn.datasets import load_diabetes
+from sklearn.linear_model import Lasso
+from sklearn.preprocessing import StandardScaler
+
+data = load_diabetes()
+X = StandardScaler().fit_transform(data.data)
+for a in [0.1, 1, 5, 10, 20]:
+    coef = Lasso(alpha=a).fit(X, data.target).coef_
+    print(a, (coef != 0).sum())
+coef10 = Lasso(alpha=10).fit(X, data.target).coef_
+print([name for name, c in zip(data.feature_names, coef10) if c != 0])`},
+
+/* ---------------- clustering ---------------- */
+{a:"clust",t:"theory",s:"How does the elbow method help choose the number of clusters for K-means?",
+ o:["It picks the k with the lowest inertia","It plots inertia against k and looks for the point where adding clusters stops reducing inertia much","It needs the true labels","It always picks k = 2"],ans:[1],
+ w:"Inertia always falls as k grows, so its minimum is useless. The “elbow” is where the curve bends and flattens. It is a heuristic; the silhouette score and domain knowledge help confirm the choice."},
+{a:"clust",t:"theory",s:"What does <code>KMeans(n_clusters=4).fit(X).transform(X)</code> return?",
+ o:["The cluster label of each sample","The distance of each sample to each of the 4 centroids: an array with one row per sample and 4 columns","The coordinates of the 4 centroids","The scaled version of <code>X</code>"],ans:[1],
+ w:"<code>transform</code> gives distances to the centroids (shape n_samples × 4); <code>predict</code> gives labels; <code>cluster_centers_</code> holds the centroids. The distances can serve as new features for a supervised model in a pipeline."},
+{a:"clust",t:"run",multi:true,task:"Cluster the wine data with <code>KMeans(n_clusters=3, n_init=10, random_state=0)</code> twice: on the raw features and on features standardized with <code>StandardScaler</code>. Compare each clustering with the true classes <code>y</code> using <code>adjusted_rand_score</code>.",
+ s:"Select the correct statements.",o:["With standardized features, the ARI is above 0.8","With raw features, the ARI is below 0.5","Scaling makes no difference to K-means","Without scaling, the feature with the largest values dominates the distances"],ans:[0,1,3],
+ w:"Raw: ARI ≈ 0.37. Standardized: ARI ≈ <b>0.90</b>. The feature <code>proline</code> ranges from 278 to 1680, while no other feature exceeds 162, so without scaling the distances are almost only about proline. K-means is distance-based: scale first.",
+ starter:"from sklearn.datasets import load_wine\nX, y = load_wine(return_X_y=True)"+W,
+ code:`from sklearn.cluster import KMeans
+from sklearn.datasets import load_wine
+from sklearn.metrics import adjusted_rand_score
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_wine(return_X_y=True)
+for name, data in [("raw", X), ("scaled", StandardScaler().fit_transform(X))]:
+    labels = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(data)
+    print(name, adjusted_rand_score(y, labels))`},
+{a:"clust",t:"run",multi:true,task:"The data below has three dense groups plus 15 random outlier points (the last 15 rows). Cluster it with <code>HDBSCAN(min_cluster_size=15)</code> and with <code>KMeans(n_clusters=3, n_init=10, random_state=0)</code>. Count the clusters and the points labelled −1.",
+ s:"Select the correct statements.",o:["HDBSCAN finds 3 clusters","HDBSCAN labels at least 10 of the 15 outliers as noise (−1)","K-means labels some points as noise (−1)","HDBSCAN labels exactly the 15 outliers as noise, no more and no less"],ans:[0,1],
+ w:"HDBSCAN finds the 3 groups and marks 13 of the 15 outliers as noise, plus some sparse points at the edges of the groups (46 noise points in total). K-means has no noise label: every outlier is forced into one of the 3 clusters, pulling the centroids towards it.",
+ starter:`import numpy as np
+from sklearn.datasets import make_blobs
+X, _ = make_blobs(n_samples=300, centers=3, cluster_std=0.6, random_state=0)
+outliers = np.random.RandomState(1).uniform(-8, 8, size=(15, 2))
+X = np.vstack([X, outliers])`+W,
+ code:`import numpy as np
+from sklearn.cluster import HDBSCAN, KMeans
+from sklearn.datasets import make_blobs
+
+X, _ = make_blobs(n_samples=300, centers=3, cluster_std=0.6, random_state=0)
+outliers = np.random.RandomState(1).uniform(-8, 8, size=(15, 2))
+X = np.vstack([X, outliers])
+h = HDBSCAN(min_cluster_size=15).fit(X)
+print("clusters:", len(set(h.labels_) - {-1}), "noise:", (h.labels_ == -1).sum(),
+      "noise among the outliers:", (h.labels_[-15:] == -1).sum())
+km = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X)
+print("K-means noise points:", (km.labels_ == -1).sum())`}
+];
+
+const KEY="sk-mock2-v1",TOTAL_MS=120*60*1000;
+let st={ans:{},start:null,paused:0,pauseAt:null,marked:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.ans)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+// Paste the URL of your Google Apps Script web app between the quotes (it ends in /exec).
+const SUBMIT_URL="https://script.google.com/macros/s/AKfycbz2egTM06Ef_THWdm1T3z_VQCctRUYkZ9JL1_AtVni9Fv2RD20IRRZh6Nj4Nc_OJjVFLw/exec";
+const EXAM_NAME="Mock exam 2";
+const pts=q=>q.t==="theory"?1:2;
+const tagT={theory:"Theory, 1 point",read:"Practical: read the code, 2 points",run:"Practical: write and run code, 2 points"};
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+const exam=document.getElementById("exam");
+let n=0,html="";
+AREAS.forEach(ar=>{
+  html+=`<h2 class="area-h" id="${ar.id}">${ar.name}</h2><p class="area-p">${ar.p}</p>`;
+  Q.forEach((q,i)=>{if(q.a!==ar.id)return;q.n=++n;q.i=i;
+    html+=`<article class="q" id="q${q.n}" data-i="${i}"><div class="qh"><span class="num">Question ${q.n}</span><span class="tag${q.t==="run"?" run":""}">${tagT[q.t]}</span></div>`+
+    (q.ctx?`<p class="ctx">${q.ctx}</p>`:"")+
+    (q.t==="run"?`<p class="ctx">${q.task}</p><div class="ed"><textarea class="code" id="ed${i}" data-i="${i}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code for question ${q.n}"></textarea><div class="edbar"><button class="btn pri run" type="button" data-i="${i}">Run</button><span class="k">or Ctrl/Cmd + Enter</span><button class="btn reset" type="button" data-i="${i}">Reset code</button></div><pre class="out" id="out${i}" hidden></pre></div>`
+      :"")+
+    `<p class="stem">${q.s}</p><p class="how">${q.multi?"Select all answers that apply":"Select a single answer"}</p><div class="opts" role="${q.multi?"group":"radiogroup"}">`+
+    q.o.map((o,j)=>`<label class="opt"><input type="${q.multi?"checkbox":"radio"}" name="a${i}" value="${j}"><span><span class="lt">${"abcdef"[j]})</span> ${o}</span><span class="mk"></span></label>`).join("")+
+    `</div><div class="why"></div></article>`;});
+});
+exam.innerHTML=html;
+const order=[...Q].sort((a,b)=>a.n-b.n);
+document.getElementById("sheet").innerHTML=order.map(q=>`<a href="#q${q.n}" id="s${q.n}">${q.n}</a>`).join("");
+
+const chosen=i=>(st.ans[i]||[]).slice().sort();
+function syncInputs(){Q.forEach((q,i)=>{const sel=chosen(i);document.querySelectorAll(`input[name=a${i}]`).forEach(inp=>{inp.checked=sel.includes(+inp.value);inp.closest(".opt").classList.toggle("sel",inp.checked)})})}
+function progress(){const done=Q.filter((q,i)=>chosen(i).length).length;
+  document.getElementById("progTxt").textContent=`${done} of ${Q.length} answered`;
+  document.getElementById("progBar").style.width=(100*done/Q.length)+"%";
+  order.forEach(q=>{const a=document.getElementById("s"+q.n);a.className=chosen(q.i).length?"done":"";if(st.marked)a.className=isRight(q)?"ok":"no"})}
+const isRight=q=>{const c=chosen(q.i);return c.length===q.ans.length&&c.every((v,k)=>v===[...q.ans].sort()[k])};
+
+exam.addEventListener("change",e=>{const inp=e.target;if(!inp.name||st.marked)return;const i=+inp.name.slice(1),q=Q[i];
+  let sel=chosen(i);const v=+inp.value;
+  if(q.multi)sel=inp.checked?[...sel,v]:sel.filter(x=>x!==v);else sel=[v];
+  st.ans[i]=sel;save();syncInputs();progress()});
+exam.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;
+  navigator.clipboard.writeText(Q[+b.dataset.i].code).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1500)},()=>{b.textContent="Select and copy";});});
+
+// timer
+const clock=document.getElementById("clock"),tBtn=document.getElementById("timerBtn");
+const left=()=>{if(!st.start)return TOTAL_MS;const now=st.pauseAt||Date.now();return Math.max(0,TOTAL_MS-(now-st.start-st.paused))};
+function tick(){const ms=left(),m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);
+  clock.textContent=`${m}:${String(s).padStart(2,"0")}`;clock.classList.toggle("low",ms<10*60000);
+  tBtn.textContent=!st.start?"Start timer":st.pauseAt?"Resume":"Pause";
+  if(st.marked)tBtn.disabled=true;
+  if(st.start&&!st.pauseAt&&ms===0&&!st.marked)mark(true)}
+tBtn.addEventListener("click",()=>{if(!st.start)st.start=Date.now();else if(st.pauseAt){st.paused+=Date.now()-st.pauseAt;st.pauseAt=null}else st.pauseAt=Date.now();save();tick()});
+setInterval(tick,1000);
+
+// marking
+const res=document.getElementById("res");
+const nameEl=document.getElementById("sname"),who=document.getElementById("who");
+nameEl.value=st.name||"";
+nameEl.addEventListener("input",()=>{st.name=nameEl.value.trim();save();who.classList.remove("err")});
+function mark(timeUp){
+  if(!timeUp&&!(st.name||"").trim()){who.classList.add("err");document.getElementById("whoHint").textContent="Please enter your name, then mark the exam.";nameEl.focus();who.scrollIntoView({behavior:"smooth",block:"center"});return}
+  st.marked=true;if(st.start&&!st.pauseAt)st.pauseAt=Date.now();save();render(timeUp)}
+function render(timeUp){
+  let got=0,max=0;const per=AREAS.map(a=>({a,got:0,max:0}));
+  Q.forEach((q,i)=>{const p=pts(q),ok=isRight(q),r=per.find(x=>x.a.id===q.a);max+=p;r.max+=p;if(ok){got+=p;r.got+=p}
+    const art=document.querySelector(`.q[data-i="${i}"]`);art.classList.add("marked");
+    art.querySelectorAll(".opt").forEach((l,j)=>{const inp=l.querySelector("input");inp.disabled=true;const corr=q.ans.includes(j),sel=inp.checked;
+      l.classList.toggle("right",corr);l.classList.toggle("wrong",sel&&!corr);
+      l.querySelector(".mk").textContent=corr?(sel?"Correct":"Correct answer"):(sel?"Your answer":"")});
+    art.querySelector(".why").innerHTML=`<b>${ok?`Right: ${p} of ${p} point${p>1?"s":""}.`:`Not quite: 0 of ${p} point${p>1?"s":""}.`}</b> ${q.w}`+(q.t==="run"?`<details><summary>One possible solution</summary><pre><code>${esc(q.code)}</code></pre></details>`:"");});
+  const pct=Math.round(100*got/max),pass=pct>=70,used=st.start?Math.round((TOTAL_MS-left())/60000):null;
+  res.innerHTML=`<h2>Your result</h2><p class="verdict">${timeUp?"Time is up. ":""}<b>${got} of ${max} points</b>${used!==null?` in ${used} minutes`:""}. ${pass?"That is a pass: the exam needs 70%.":"The exam needs 70%: review the topics below the line."}</p>
+   <p class="send" id="sendMsg"></p><div class="big"><span class="pct ${pass?"pass":"fail"}">${pct}%</span><span>${pass?"Passed":"Not passed yet"}</span></div>
+   <div class="areas">${per.map(r=>{const p=r.max?Math.round(100*r.got/r.max):0;return`<div class="area"><span>${r.a.name}</span><span>${r.got} of ${r.max} points</span><div class="track" title="${p}%"><i style="width:${p}%"></i><s></s></div></div>`}).join("")}</div>
+   <p class="area-p">The line on each bar marks 70%. Each question below now shows the correct answer and an explanation.</p>
+   <div class="resbtns"><button class="btn pri" type="button" id="retry">Start again</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#q1">Review the questions</a></div>`;
+  res.classList.add("on");nameEl.disabled=true;send(per,got,max,pct,pass,used);document.getElementById("markBtn").disabled=true;progress();
+  document.getElementById("retry").addEventListener("click",()=>{st={ans:{},start:null,paused:0,pauseAt:null,marked:false,name:st.name,code:{}};save();location.hash="";location.reload()});
+  res.scrollIntoView({behavior:"smooth"});
+}
+function send(per,got,max,pct,pass,used){
+  const msg=document.getElementById("sendMsg");
+  if(!SUBMIT_URL){msg.textContent="Results are not being collected for this copy of the exam.";return}
+  if(st.sent){msg.className="send ok";msg.textContent="Your result has been sent to your instructor.";return}
+  const L="abcdef",cols=["Name","Score %","Points","Max points","Passed","Minutes used"],vals=[st.name||"(no name)",pct,got,max,pass?"yes":"no",used===null?"":used];
+  per.forEach(r=>{cols.push(`${r.a.name} (of ${r.max})`);vals.push(r.got)});
+  const wrong=order.filter(q=>!isRight(q)).map(q=>q.n);
+  cols.push("Wrong questions");vals.push(wrong.join(", "));
+  order.forEach(q=>{const c=chosen(q.i);cols.push("Q"+q.n);vals.push((c.length?c.map(j=>L[j]).join(", "):"no answer")+(isRight(q)?" ✔":" ✘"))});
+  msg.className="send";msg.textContent="Sending your result to your instructor…";
+  fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({exam:EXAM_NAME,columns:cols,values:vals})})
+   .then(()=>{st.sent=true;save();msg.className="send ok";msg.textContent="Your result has been sent to your instructor."})
+   .catch(()=>{msg.className="send bad";msg.innerHTML='Your result could not be sent. Check your internet connection, then <button class="btn" type="button" id="resend">Send again</button>';
+     document.getElementById("resend").addEventListener("click",()=>send(per,got,max,pct,pass,used))});
+}
+document.getElementById("markBtn").addEventListener("click",()=>mark(false));
+
+// ---- built-in Python (Pyodide) ----
+const PY_URL="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/";
+const pyStatus=document.getElementById("pyStatus"),pyStart=document.getElementById("pyStart");
+const setPy=(t,c)=>{pyStatus.textContent=t;pyStatus.className=c||""};
+let pyReady=null,busy=false;
+function loadPy(){
+  if(pyReady)return pyReady;
+  pyStart.disabled=true;setPy("Downloading Python…");
+  const HELP=" Open the exam directly in Chrome, Edge, Firefox or Safari (not inside an app's preview window) and reload the page.";
+  if(typeof WebAssembly!=="object"){setPy("This browser cannot run Python."+HELP,"bad");pyStart.disabled=false;return Promise.reject(new Error("This browser cannot run Python."+HELP))}
+  const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error("Python did not start within 2 minutes."+HELP)),120000));
+  pyReady=Promise.race([timeout,new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=PY_URL+"pyodide.js";sc.onload=res;sc.onerror=()=>rej(new Error("Python could not be downloaded. Check your internet connection and reload the page."));document.head.appendChild(sc)})
+   .then(()=>loadPyodide({indexURL:PY_URL}))
+   .then(async py=>{setPy("Installing numpy, pandas and scikit-learn…");
+     await py.loadPackage(["numpy","pandas","scikit-learn"],{messageCallback:()=>{}});
+     const v=await py.runPythonAsync("import sklearn; sklearn.__version__");
+     setPy(`Python is ready (scikit-learn ${v}).`,"ok");pyStart.hidden=true;return py})])
+   .catch(e=>{e=new Error(/HELP_DONE|within 2 minutes|could not be downloaded/.test(e.message)?e.message:"Python could not start in this window."+HELP+" (Details: "+e.message+")");setPy(e.message,"bad");pyReady=null;pyStart.disabled=false;throw e});
+  return pyReady;
+}
+pyStart.addEventListener("click",()=>{loadPy().catch(()=>{})});
+async function runCell(i){
+  if(busy)return;
+  const q=Q[i],out=document.getElementById("out"+i),ed=document.getElementById("ed"+i);
+  const code=ed?ed.value:q.code;
+  out.hidden=false;out.className="out";out.textContent=pyReady?"Running…":"Starting Python (first time only, up to a minute)…";
+  busy=true;document.querySelectorAll(".run").forEach(b=>b.disabled=true);
+  try{
+    const py=await loadPy();out.textContent="Running…";
+    await new Promise(r=>setTimeout(r,30));
+    const lines=[];py.setStdout({batched:t=>lines.push(t)});py.setStderr({batched:t=>lines.push(t)});
+    try{
+      let r=await py.runPythonAsync(code);
+      if(r!==undefined&&r!==null){lines.push(String(r&&r.toString?r.toString():r));if(r&&r.destroy)r.destroy()}
+      out.textContent=lines.join("\n")||"Done (nothing printed). Use print() to show results.";
+    }catch(err){out.className="out err";out.textContent=(lines.length?lines.join("\n")+"\n":"")+String(err.message||err).trim().split("\n").slice(-6).join("\n")}
+  }catch(e){out.className="out err";out.textContent=e.message}
+  busy=false;document.querySelectorAll(".run").forEach(b=>b.disabled=false);
+}
+st.code=st.code||{};
+document.querySelectorAll("textarea.code").forEach(ed=>{const i=+ed.dataset.i;ed.value=st.code[i]!==undefined?st.code[i]:Q[i].starter;
+  const fit=()=>{ed.style.height="auto";ed.style.height=Math.max(150,ed.scrollHeight+4)+"px"};fit();
+  ed.addEventListener("input",()=>{st.code[i]=ed.value;save();fit()});
+  ed.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();runCell(i);return}
+    if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const a=ed.selectionStart,b=ed.selectionEnd;ed.setRangeText("    ",a,b,"end");st.code[i]=ed.value;save()}});
+});
+exam.addEventListener("click",e=>{const r=e.target.closest(".run");if(r){runCell(+r.dataset.i);return}
+  const z=e.target.closest(".reset");if(z){const i=+z.dataset.i,ed=document.getElementById("ed"+i);ed.value=Q[i].starter;delete st.code[i];save();ed.dispatchEvent(new Event("input"))}});
+
+syncInputs();progress();tick();
+if(st.marked)render(false);
+}
+</script>
+</body>
+</html>
