@@ -370,11 +370,11 @@ model = make_pipeline(StandardScaler(), LogisticRegression())
 print(cross_val_score(model, X, y, cv=KFold(3)))
 print(cross_val_score(model, X, y, cv=StratifiedKFold(3)))
 print(cross_val_score(model, X, y, cv=3))`},
-{a:"tune",t:"run",task:"Run <code>RandomizedSearchCV</code> on a pipeline of <code>StandardScaler</code> and <code>LogisticRegression</code>, sampling <code>logisticregression__C</code> from <code>loguniform(1e-3, 1e2)</code> (from <code>scipy.stats</code>), with <code>n_iter=10</code>, <code>cv=5</code> and <code>random_state=0</code>. Fit it on the iris data and check <code>len(search.cv_results_[\"params\"])</code> and <code>search.n_splits_</code>.",
+{a:"tune",t:"run",task:"Run <code>RandomizedSearchCV</code> on a pipeline of <code>StandardScaler</code> and <code>LogisticRegression</code>, sampling <code>logisticregression__C</code> from the 20 values <code>np.logspace(-3, 2, 20)</code> (0.001 to 100 on a log scale), with <code>n_iter=10</code>, <code>cv=5</code> and <code>random_state=0</code>. Fit it on the iris data and check <code>len(search.cv_results_[\"params\"])</code> and <code>search.n_splits_</code>.",
  s:"Counting the final refit, how many times is the pipeline fitted in total?",o:["10","15","50","51"],ans:[3],
- w:"A randomized search tries exactly <code>n_iter</code> = 10 combinations, each on 5 folds: 50 fits, plus 1 refit of the best combination on all the data: <b>51</b>. The budget stays the same however large the search space is, which is its advantage over a grid search.",
- starter:"from sklearn.datasets import load_iris\nfrom scipy.stats import loguniform\nX, y = load_iris(return_X_y=True)"+W,
- code:`from scipy.stats import loguniform
+ w:"A randomized search tries exactly <code>n_iter</code> = 10 combinations, each on 5 folds: 50 fits, plus 1 refit of the best combination on all the data: <b>51</b>. The budget stays the same however large the search space is, which is its advantage over a grid search. Here it picks 10 of the 20 values at random.",
+ starter:"import numpy as np\nfrom sklearn.datasets import load_iris\nX, y = load_iris(return_X_y=True)"+W,
+ code:`import numpy as np
 from sklearn.datasets import load_iris
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import RandomizedSearchCV
@@ -383,7 +383,7 @@ from sklearn.preprocessing import StandardScaler
 
 X, y = load_iris(return_X_y=True)
 model = make_pipeline(StandardScaler(), LogisticRegression())
-search = RandomizedSearchCV(model, {"logisticregression__C": loguniform(1e-3, 1e2)},
+search = RandomizedSearchCV(model, {"logisticregression__C": np.logspace(-3, 2, 20)},
                             n_iter=10, cv=5, random_state=0).fit(X, y)
 n = len(search.cv_results_["params"])
 print(n, search.n_splits_, n * search.n_splits_ + 1)`},
